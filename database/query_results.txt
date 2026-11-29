@@ -1,0 +1,140 @@
+SELECT t.title_id, t.title_name, t.content_type, g.genre_name
+FROM content_title AS t
+JOIN genre_assignment AS ga ON ga.title_id = t.title_id
+JOIN genre AS g ON g.genre_id = ga.genre_id
+ORDER BY t.title_id, g.genre_name;
+ title_id |            title_name             | content_type |     genre_name
+----------+-----------------------------------+--------------+---------------------
+        1 | Aşk 101                           | series       | Drama
+        1 | Aşk 101                           | series       | Romance
+        1 | Aşk 101                           | series       | Teen
+        2 | Şahmaran                          | series       | Drama
+        2 | Şahmaran                          | series       | Romance
+        2 | Şahmaran                          | series       | Sci-Fi & Fantasy
+        3 | Zeytin Ağacı                      | series       | Drama
+        4 | Pera Palas'ta Gece Yarısı         | series       | Historical
+        4 | Pera Palas'ta Gece Yarısı         | series       | Mystery
+        4 | Pera Palas'ta Gece Yarısı         | series       | Sci-Fi & Fantasy
+        5 | Kuş Uçuşu                         | series       | Drama
+        6 | Terzi                             | series       | Drama
+        6 | Terzi                             | series       | Thriller
+        7 | Aşk Taktikleri                    | movie        | Comedy
+        7 | Aşk Taktikleri                    | movie        | Fashion & Lifestyle
+        7 | Aşk Taktikleri                    | movie        | Romance
+        8 | İstanbul İçin Son Çağrı           | movie        | Drama
+        8 | İstanbul İçin Son Çağrı           | movie        | Romance
+        9 | Dark                              | series       | Mystery
+        9 | Dark                              | series       | Sci-Fi & Fantasy
+        9 | Dark                              | series       | Thriller
+       10 | Maxton Hall                       | series       | Drama
+       10 | Maxton Hall                       | series       | Romance
+       10 | Maxton Hall                       | series       | Teen
+       11 | How to Sell Drugs Online (Fast)   | series       | Comedy
+       11 | How to Sell Drugs Online (Fast)   | series       | Teen
+       12 | Kleo                              | series       | Historical
+       12 | Kleo                              | series       | Thriller
+       13 | The Empress                       | series       | Drama
+       13 | The Empress                       | series       | Historical
+       13 | The Empress                       | series       | Romance
+       14 | Emily in Paris                    | series       | Comedy
+       14 | Emily in Paris                    | series       | Fashion & Lifestyle
+       14 | Emily in Paris                    | series       | Romance
+       15 | Bridgerton                        | series       | Drama
+       15 | Bridgerton                        | series       | Historical
+       15 | Bridgerton                        | series       | Romance
+       16 | Gossip Girl                       | series       | Drama
+       16 | Gossip Girl                       | series       | Fashion & Lifestyle
+       16 | Gossip Girl                       | series       | Teen
+       17 | Gilmore Girls                     | series       | Comedy
+       17 | Gilmore Girls                     | series       | Drama
+       18 | Sex and the City                  | series       | Comedy
+       18 | Sex and the City                  | series       | Fashion & Lifestyle
+       18 | Sex and the City                  | series       | Romance
+       19 | The Devil Wears Prada             | movie        | Comedy
+       19 | The Devil Wears Prada             | movie        | Drama
+       19 | The Devil Wears Prada             | movie        | Fashion & Lifestyle
+       20 | Legally Blonde                    | movie        | Comedy
+       20 | Legally Blonde                    | movie        | Romance
+       21 | The Princess Diaries              | movie        | Comedy
+       21 | The Princess Diaries              | movie        | Romance
+       21 | The Princess Diaries              | movie        | Teen
+       22 | The Bold Type                     | series       | Comedy
+       22 | The Bold Type                     | series       | Drama
+       22 | The Bold Type                     | series       | Fashion & Lifestyle
+       23 | To All the Boys I've Loved Before | movie        | Comedy
+       23 | To All the Boys I've Loved Before | movie        | Romance
+       23 | To All the Boys I've Loved Before | movie        | Teen
+       24 | Nobody Wants This                 | series       | Comedy
+       24 | Nobody Wants This                 | series       | Romance
+       25 | Love Is Blind                     | series       | Reality TV
+       25 | Love Is Blind                     | series       | Romance
+       26 | Too Hot to Handle                 | series       | Reality TV
+       26 | Too Hot to Handle                 | series       | Romance
+       27 | Selling Sunset                    | series       | Fashion & Lifestyle
+       27 | Selling Sunset                    | series       | Reality TV
+       28 | The Parisian Agency               | series       | Fashion & Lifestyle
+       28 | The Parisian Agency               | series       | Reality TV
+       29 | Next in Fashion                   | series       | Fashion & Lifestyle
+       29 | Next in Fashion                   | series       | Reality TV
+       30 | Dubai Bling                       | series       | Fashion & Lifestyle
+       30 | Dubai Bling                       | series       | Reality TV
+       31 | The Ultimatum: Marry or Move On   | series       | Reality TV
+       31 | The Ultimatum: Marry or Move On   | series       | Romance
+       32 | Stranger Things                   | series       | Sci-Fi & Fantasy
+       32 | Stranger Things                   | series       | Teen
+       32 | Stranger Things                   | series       | Thriller
+       33 | Wednesday                         | series       | Comedy
+       33 | Wednesday                         | series       | Mystery
+       33 | Wednesday                         | series       | Teen
+       34 | The Queen's Gambit                | series       | Drama
+       35 | Black Mirror                      | series       | Sci-Fi & Fantasy
+       35 | Black Mirror                      | series       | Thriller
+       36 | Interstellar                      | movie        | Drama
+       36 | Interstellar                      | movie        | Sci-Fi & Fantasy
+       37 | Inception                         | movie        | Sci-Fi & Fantasy
+       37 | Inception                         | movie        | Thriller
+       38 | The Crown                         | series       | Drama
+       38 | The Crown                         | series       | Historical
+(90 rows)
+
+SELECT p.plan_id, p.plan_name, p.monthly_price,
+       COUNT(s.subscription_id) AS active_subscriptions
+FROM subscription_plan AS p
+LEFT JOIN subscription AS s ON s.plan_id = p.plan_id AND s.status = 'active'
+GROUP BY p.plan_id, p.plan_name, p.monthly_price
+ORDER BY active_subscriptions DESC, p.monthly_price DESC, p.plan_id;
+ plan_id | plan_name | monthly_price | active_subscriptions
+---------+-----------+---------------+----------------------
+       4 | Premium   |        299.99 |                    2
+       3 | Standard  |        229.99 |                    2
+       2 | Basic     |        149.99 |                    1
+       1 | Mobile    |         99.99 |                    0
+(4 rows)
+
+SELECT t.title_id, t.title_name, t.content_type,
+       COUNT(v.history_id) AS viewing_records
+FROM content_title AS t
+LEFT JOIN viewing_history AS v ON v.title_id = t.title_id
+GROUP BY t.title_id, t.title_name, t.content_type
+HAVING COUNT(v.history_id) > (
+    SELECT AVG(records)
+    FROM (
+        SELECT COUNT(v2.history_id) AS records
+        FROM content_title AS t2
+        LEFT JOIN viewing_history AS v2 ON v2.title_id = t2.title_id
+        GROUP BY t2.title_id
+    ) AS title_counts
+)
+ORDER BY viewing_records DESC, t.title_id;
+ title_id |      title_name      | content_type | viewing_records
+----------+----------------------+--------------+-----------------
+        9 | Dark                 | series       |               7
+       14 | Emily in Paris       | series       |               6
+        1 | Aşk 101              | series       |               3
+       15 | Bridgerton           | series       |               3
+       25 | Love Is Blind        | series       |               3
+       33 | Wednesday            | series       |               3
+       36 | Interstellar         | movie        |               3
+       21 | The Princess Diaries | movie        |               2
+       32 | Stranger Things      | series       |               2
+(9 rows)

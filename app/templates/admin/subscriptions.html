@@ -1,0 +1,68 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Subscriptions{% endblock %}
+
+{% block content %}
+<h1>Subscriptions</h1>
+
+<section id="form" class="panel{% if edited %} editing{% endif %}">
+  <div class="panel-head">
+    <h2>{{ "Edit subscription " ~ edited.subscription_id if edited else "Add a subscription" }}</h2>
+    {% if edited %}<a class="link" href="/admin/subscriptions">Cancel</a>{% endif %}
+  </div>
+  <form method="post" class="form-grid"
+        action="{{ '/admin/subscriptions/' ~ edited.subscription_id ~ '/edit' if edited else '/admin/subscriptions' }}">
+    {{ ui.csrf_field() }}
+    <div class="field">
+      <label for="account_id">Account</label>
+      <select id="account_id" name="account_id" required>{{ ui.select_options(accounts, edited.account_id if edited else "", "account_id", "username") }}</select>
+    </div>
+    <div class="field">
+      <label for="plan_id">Plan</label>
+      <select id="plan_id" name="plan_id" required>{{ ui.select_options(plans, edited.plan_id if edited else "", "plan_id", "plan_name") }}</select>
+    </div>
+    <div class="field">
+      <label for="start_date">Start date</label>
+      <input id="start_date" name="start_date" type="date" required value="{{ edited.start_date if edited else '' }}">
+    </div>
+    <div class="field">
+      <label for="end_date">End date (optional)</label>
+      <input id="end_date" name="end_date" type="date" value="{{ edited.end_date if edited and edited.end_date else '' }}">
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">{{ ui.select_options(statuses, edited.status if edited else "active") }}</select>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-red">{{ "Save changes" if edited else "Add subscription" }}</button>
+      <p class="hint">An account can have only one active subscription.</p>
+    </div>
+  </form>
+</section>
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr><th class="num">ID</th><th>Account</th><th>Plan</th><th>Start</th><th>End</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in subscriptions %}
+        <tr{% if edited and edited.subscription_id == s.subscription_id %} class="editing"{% endif %}>
+          <td class="num">{{ s.subscription_id }}</td>
+          <td>{{ s.username }}</td>
+          <td>{{ s.plan_name }}</td>
+          <td>{{ s.start_date|date }}</td>
+          <td>{{ s.end_date|date if s.end_date else "—" }}</td>
+          <td>{{ s.status|capitalize }}</td>
+          <td class="row-actions">
+            <a href="?edit={{ s.subscription_id }}#form">Edit</a>
+            {{ ui.delete_form("/admin/subscriptions/" ~ s.subscription_id ~ "/delete",
+                              "Delete subscription " ~ s.subscription_id ~ " of " ~ s.username ~ "?") }}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

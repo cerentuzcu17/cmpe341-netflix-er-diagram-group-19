@@ -1,0 +1,84 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Episodes{% endblock %}
+
+{% block content %}
+<h1>Episodes</h1>
+
+<section id="form" class="panel{% if edited %} editing{% endif %}">
+  <div class="panel-head">
+    <h2>{{ "Edit episode " ~ edited.episode_id if edited else "Add an episode" }}</h2>
+    {% if edited %}<a class="link" href="/admin/episodes?series={{ edited.series_title_id }}">Cancel</a>{% endif %}
+  </div>
+  <form method="post" class="form-grid" action="{{ '/admin/episodes/' ~ edited.episode_id ~ '/edit' if edited else '/admin/episodes' }}">
+    {{ ui.csrf_field() }}
+    <div class="field">
+      <label for="series_title_id">Series</label>
+      <select id="series_title_id" name="series_title_id" required>
+        {{ ui.select_options(series_list, edited.series_title_id if edited else selected_series, "title_id", "title_name") }}
+      </select>
+    </div>
+    <div class="field">
+      <label for="season_number">Season</label>
+      <input id="season_number" name="season_number" type="number" min="1" max="1000" required value="{{ edited.season_number if edited else 1 }}">
+    </div>
+    <div class="field">
+      <label for="episode_number">Episode</label>
+      <input id="episode_number" name="episode_number" type="number" min="1" max="1000" required value="{{ edited.episode_number if edited else '' }}">
+    </div>
+    <div class="field">
+      <label for="episode_title">Episode title</label>
+      <input id="episode_title" name="episode_title" required maxlength="150" value="{{ edited.episode_title if edited else '' }}">
+    </div>
+    <div class="field">
+      <label for="duration_seconds">Duration (seconds)</label>
+      <input id="duration_seconds" name="duration_seconds" type="number" min="1" max="86400" required value="{{ edited.duration_seconds if edited else '' }}">
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-red">{{ "Save changes" if edited else "Add episode" }}</button>
+    </div>
+  </form>
+</section>
+
+<div class="toolbar">
+  <form method="get">
+    <label class="visually-hidden" for="series">Series</label>
+    <select id="series" name="series" data-autosubmit>
+      <option value="">All series</option>
+      {{ ui.select_options(series_list, selected_series, "title_id", "title_name") }}
+    </select>
+    <noscript><button type="submit" class="btn btn-outline">Show</button></noscript>
+  </form>
+  <span class="hint">{{ episodes|length }} episodes</span>
+</div>
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr><th class="num">ID</th><th>Series</th><th class="num">Season</th><th class="num">Episode</th><th>Episode title</th>
+          <th class="num">Duration (s)</th><th class="num">Viewing records</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for e in episodes %}
+        <tr{% if edited and edited.episode_id == e.episode_id %} class="editing"{% endif %}>
+          <td class="num">{{ e.episode_id }}</td>
+          <td>{{ e.title_name }}</td>
+          <td class="num">{{ e.season_number }}</td>
+          <td class="num">{{ e.episode_number }}</td>
+          <td>{{ e.episode_title }}</td>
+          <td class="num">{{ e.duration_seconds }}</td>
+          <td class="num">{{ e.viewing_records }}</td>
+          <td class="row-actions">
+            <a href="?edit={{ e.episode_id }}{% if selected_series %}&series={{ selected_series }}{% endif %}#form">Edit</a>
+            {{ ui.delete_form("/admin/episodes/" ~ e.episode_id ~ "/delete",
+                              "Delete " ~ e.title_name ~ " S" ~ e.season_number ~ ":E" ~ e.episode_number ~ "? Its " ~ e.viewing_records ~ " viewing records are deleted too.") }}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8">No episodes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

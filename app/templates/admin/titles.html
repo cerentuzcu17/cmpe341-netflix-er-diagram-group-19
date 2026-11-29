@@ -1,0 +1,77 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Titles{% endblock %}
+
+{% block content %}
+<h1>Titles</h1>
+
+<section id="form" class="panel{% if edited %} editing{% endif %}">
+  <div class="panel-head">
+    <h2>{{ "Edit title " ~ edited.title_id if edited else "Add a title" }}</h2>
+    {% if edited %}<a class="link" href="/admin/titles">Cancel</a>{% endif %}
+  </div>
+  <form method="post" class="form-grid" action="{{ '/admin/titles/' ~ edited.title_id ~ '/edit' if edited else '/admin/titles' }}">
+    {{ ui.csrf_field() }}
+    <div class="field wide">
+      <label for="title_name">Title</label>
+      <input id="title_name" name="title_name" required maxlength="150" value="{{ edited.title_name if edited else '' }}">
+    </div>
+    <div class="field wide">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="2" maxlength="1000" required>{{ edited.description if edited else '' }}</textarea>
+    </div>
+    <div class="field">
+      <label for="content_type">Type</label>
+      <select id="content_type" name="content_type">
+        <option value="movie"{% if edited and edited.content_type == "movie" %} selected{% endif %}>Movie</option>
+        <option value="series"{% if edited and edited.content_type == "series" %} selected{% endif %}>Series</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="release_year">Release year</label>
+      <input id="release_year" name="release_year" type="number" min="1888" max="2100" required value="{{ edited.release_year if edited else '' }}">
+    </div>
+    <div class="field">
+      <label for="age_restriction">Age restriction</label>
+      <select id="age_restriction" name="age_restriction">{{ ui.age_options(age_restrictions, edited.age_restriction if edited else 13) }}</select>
+    </div>
+    <div class="field">
+      <label for="movie_duration_seconds">Duration (seconds, movies only)</label>
+      <input id="movie_duration_seconds" name="movie_duration_seconds" type="number" min="1" max="86400"
+             value="{{ edited.movie_duration_seconds if edited and edited.movie_duration_seconds else '' }}">
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-red">{{ "Save changes" if edited else "Add title" }}</button>
+      <p class="hint">A series has no duration; its episodes do. The type cannot change once a title has episodes or viewing records.</p>
+    </div>
+  </form>
+</section>
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr><th class="num">ID</th><th>Title</th><th>Type</th><th class="num">Year</th><th>Age restriction</th>
+          <th class="num">Duration</th><th>Genres</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for t in titles %}
+        <tr{% if edited and edited.title_id == t.title_id %} class="editing"{% endif %}>
+          <td class="num">{{ t.title_id }}</td>
+          <td>{{ t.title_name }}</td>
+          <td>{{ t.content_type|capitalize }}</td>
+          <td class="num">{{ t.release_year }}</td>
+          <td>{{ t.age_restriction|age_label }}</td>
+          <td class="num">{{ t.movie_duration_seconds|duration if t.movie_duration_seconds else t.episode_count ~ " ep." }}</td>
+          <td>{{ t.genres or "—" }}</td>
+          <td class="row-actions">
+            <a href="?edit={{ t.title_id }}#form">Edit</a>
+            {{ ui.delete_form("/admin/titles/" ~ t.title_id ~ "/delete",
+                              "Delete " ~ t.title_name ~ "? Its episodes, genre assignments, My List entries and viewing history are deleted too.") }}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

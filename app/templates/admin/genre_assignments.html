@@ -1,0 +1,49 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Genre assignments{% endblock %}
+
+{% block content %}
+<h1>Genre assignments</h1>
+
+<section class="panel">
+  <h2>Assign a genre</h2>
+  <form method="post" action="/admin/genre-assignments" class="form-grid">
+    {{ ui.csrf_field() }}
+    <div class="field">
+      <label for="title_id">Title</label>
+      <select id="title_id" name="title_id" required>{{ ui.select_options(titles, "", "title_id", "title_name") }}</select>
+    </div>
+    <div class="field">
+      <label for="genre_id">Genre</label>
+      <select id="genre_id" name="genre_id" required>{{ ui.select_options(genres, "", "genre_id", "genre_name") }}</select>
+    </div>
+    <div class="field">
+      <button type="submit" class="btn btn-red">Assign</button>
+    </div>
+  </form>
+</section>
+
+<p class="hint">{{ assignments|length }} assignments</p>
+<div class="table-scroll">
+  <table class="data-table">
+    <thead><tr><th>Title</th><th>Genre</th><th></th></tr></thead>
+    <tbody>
+      {% for a in assignments %}
+        <tr>
+          <td>{{ a.title_name }}</td>
+          <td>{{ a.genre_name }}</td>
+          <td class="row-actions">
+            <form method="post" action="/admin/genre-assignments/delete" data-confirm="Remove {{ a.genre_name }} from {{ a.title_name }}?">
+              {{ ui.csrf_field() }}
+              <input type="hidden" name="title_id" value="{{ a.title_id }}">
+              <input type="hidden" name="genre_id" value="{{ a.genre_id }}">
+              <button type="submit" class="link danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{# Shared template components #}
+
+{% macro csrf_field() -%}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{%- endmacro %}
+
+{% macro messages() -%}
+  {% if flash_messages %}
+    <div class="messages">
+      {% for item in flash_messages %}
+        <p class="notice notice-{{ item.category }}" role="status">{{ item.message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro icon(name) -%}
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+    {%- if name == "play" %}<path d="M6 4l15 8-15 8z"/>
+    {%- elif name == "plus" %}<path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/>
+    {%- elif name == "check" %}<path d="M9 16.2l-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z"/>
+    {%- elif name == "info" %}<path d="M11 10h2v7h-2zm0-3h2v2h-2zM12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"/>
+    {%- elif name == "search" %}<path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1014 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/>
+    {%- endif %}
+  </svg>
+{%- endmacro %}
+
+{% macro age_badge(value) -%}<span class="age-badge">{{ value|age_label }}</span>{%- endmacro %}
+
+{% macro episode_label(item) -%}S{{ item.season_number }}:E{{ item.episode_number }}{%- endmacro %}
+
+{# Link to the title or episode #}
+{% macro watch_link(item) -%}
+  /titles/{{ item.title_id }}{% if item.episode_id %}?season={{ item.season_number }}&episode={{ item.episode_id }}{% endif %}
+{%- endmacro %}
+
+{% macro artwork(title_id, name, style="card", episode=0) -%}
+  <span class="tile-art" data-name="{{ name if style == 'card' else '' }}">
+    <img src="/artwork/{{ title_id }}.svg{% if style != 'card' %}?style={{ style }}{% if episode %}&episode={{ episode }}{% endif %}{% endif %}"
+         alt="{{ name if style == 'card' else '' }}" width="640" height="360" loading="lazy"
+         onerror="this.remove()">
+  </span>
+{%- endmacro %}
+
+{% macro progress(value, total) -%}
+  {% set watched_percent = value|percent(total) %}
+  <span class="tile-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="{{ watched_percent }}" aria-label="Watched {{ watched_percent }}%">
+    <span style="width: {{ watched_percent }}%"></span>
+  </span>
+{%- endmacro %}
+
+{# Show progress for viewing records #}
+{% macro tile(item) -%}
+  {% set has_progress = item.progress_seconds is defined %}
+  <a class="tile" href="{{ watch_link(item) if has_progress else '/titles/' ~ item.title_id }}" title="{{ item.title_name }}">
+    {{ artwork(item.title_id, item.title_name) }}
+    {% if has_progress %}
+      {{ progress(item.progress_seconds, item.duration_seconds) }}
+      <span class="tile-caption">{% if item.episode_id %}{{ episode_label(item) }} · {{ item.episode_title }}{% else %}Movie{% endif %}</span>
+    {% endif %}
+  </a>
+{%- endmacro %}
+
+{% macro row(heading, items, link=None) -%}
+  <section class="row" aria-label="{{ heading }}">
+    <div class="row-head">
+      <h2>{{ heading }}</h2>
+      {% if link %}<a href="{{ link }}">See all</a>{% endif %}
+    </div>
+    <div class="row-scroller">
+      <button type="button" class="row-button prev" data-scroll="-1" aria-label="Scroll {{ heading }} left">‹</button>
+      <div class="row-track">
+        {% for item in items %}{{ tile(item) }}{% endfor %}
+      </div>
+      <button type="button" class="row-button next" data-scroll="1" aria-label="Scroll {{ heading }} right">›</button>
+    </div>
+  </section>
+{%- endmacro %}
+
+{% macro delete_form(action, message, label="Delete") -%}
+  <form method="post" action="{{ action }}" data-confirm="{{ message }}">
+    {{ csrf_field() }}
+    <button type="submit" class="link danger">{{ label }}</button>
+  </form>
+{%- endmacro %}
+
+{% macro select_options(options, selected, value_key=None, label_key=None) -%}
+  {% for option in options %}
+    {% set value = option[value_key] if value_key else option %}
+    <option value="{{ value }}"{% if value|string == selected|string %} selected{% endif %}>{{ option[label_key] if label_key else option|capitalize }}</option>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro age_options(values, selected) -%}
+  {% for value in values %}
+    <option value="{{ value }}"{% if value|string == selected|string %} selected{% endif %}>{{ value|age_label }}</option>
+  {% endfor %}
+{%- endmacro %}

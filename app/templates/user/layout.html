@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block page %}
+{% set path = request.url.path %}
+{% set type = request.query_params.get("type") %}
+<header class="nav" data-nav>
+  <a class="logo" href="/home" aria-label="Netflix ER home">NETFLIX<span>ER</span></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/home"{% if path == "/home" %} aria-current="page"{% endif %}>Home</a>
+    <a href="/browse?type=series"{% if path == "/browse" and type == "series" %} aria-current="page"{% endif %}>Series</a>
+    <a href="/browse?type=movie"{% if path == "/browse" and type == "movie" %} aria-current="page"{% endif %}>Movies</a>
+    <a href="/my-list"{% if path == "/my-list" %} aria-current="page"{% endif %}>My List</a>
+  </nav>
+  <div class="nav-right">
+    <form class="nav-search" method="get" action="/browse" role="search">
+      {{ ui.icon("search") }}
+      <label class="visually-hidden" for="nav-search">Search titles</label>
+      <input id="nav-search" type="search" name="q" placeholder="Titles" maxlength="100"
+             value="{{ filters.q if filters is defined else '' }}">
+    </form>
+    <details class="menu">
+      <summary aria-label="Profile menu">
+        <span class="avatar" style="--hue: {{ profile.profile_id|hue }}">{{ profile.profile_name[:1] }}</span>
+      </summary>
+      <div class="menu-panel">
+        <p class="menu-who">{{ profile.profile_name }} · {{ session_user.username }}</p>
+        <a href="/profiles">Switch profile</a>
+        <a href="/continue-watching">Continue watching</a>
+        <a href="/history">Viewing history</a>
+        <a href="/account">Account</a>
+        {% if session_user.role == "admin" %}<a href="/admin">Administration</a>{% endif %}
+        <hr>
+        <form method="post" action="/logout">
+          {{ ui.csrf_field() }}
+          <button type="submit">Sign out</button>
+        </form>
+      </div>
+    </details>
+  </div>
+</header>
+{{ ui.messages() }}
+{% block content %}{% endblock %}
+{% endblock %}

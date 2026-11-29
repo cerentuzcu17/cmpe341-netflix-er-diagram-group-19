@@ -1,0 +1,121 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}{{ title.title_name }}{% endblock %}
+
+{# Simulated playback controls #}
+{% macro player(duration, current, episode=None) %}
+  <form id="player" class="player" method="post" action="/titles/{{ title.title_id }}/progress">
+    {{ ui.csrf_field() }}
+    {% if episode %}<input type="hidden" name="episode_id" value="{{ episode.episode_id }}">{% endif %}
+    <div class="player-title">
+      <label for="progress_seconds">
+        <strong>{{ title.title_name }}</strong>
+        {% if episode %}<span class="muted">{{ ui.episode_label(episode) }} · {{ episode.episode_title }}</span>{% endif %}
+      </label>
+      <span class="muted small">Simulated playback</span>
+    </div>
+    <div class="player-controls">
+      <input id="progress_seconds" type="range" name="progress_seconds" min="0" max="{{ duration }}" step="1"
+             value="{{ current or 0 }}" data-clock-output="player-time">
+      <span class="player-time"><output id="player-time">{{ (current or 0)|clock }}</output> / {{ duration|clock }}</span>
+      <button type="submit" class="btn btn-red">Save progress</button>
+    </div>
+  </form>
+{% endmacro %}
+
+{% block content %}
+{% set movie_progress = progress.get(0) %}
+<main id="content">
+  <section class="hero title-hero" aria-label="{{ title.title_name }}">
+    <img class="hero-art" src="/artwork/{{ title.title_id }}.svg?style=backdrop" alt="" width="640" height="360">
+    <div class="hero-content">
+      <h1 class="hero-title">{{ title.title_name }}</h1>
+      <p class="meta">
+        <span>{{ title.release_year }}</span>{{ ui.age_badge(title.age_restriction) }}
+        {% if title.content_type == "movie" %}<span>{{ title.movie_duration_seconds|duration }}</span>
+        {% elif seasons %}<span>{{ seasons|length }} {{ "Season" if seasons|length == 1 else "Seasons" }}</span>{% endif %}
+      </p>
+      <div class="actions">
+        {% set started = progress.values()|select|list %}
+        {% if title.content_type == "movie" or selected_episode %}
+          <a class="btn btn-play" href="#player">{{ ui.icon("play") }}{{ "Resume" if started else "Play" }}</a>
+        {% endif %}
+        {% if in_list %}
+          <form method="post" action="/my-list/{{ title.title_id }}/delete">
+            {{ ui.csrf_field() }}
+            <input type="hidden" name="return_to" value="/titles/{{ title.title_id }}">
+            <button type="submit" class="btn btn-grey">{{ ui.icon("check") }}My List</button>
+          </form>
+        {% else %}
+          <form method="post" action="/my-list">
+            {{ ui.csrf_field() }}
+            <input type="hidden" name="title_id" value="{{ title.title_id }}">
+            <button type="submit" class="btn btn-grey">{{ ui.icon("plus") }}My List</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="title-body">
+    <p>{{ title.description }}</p>
+    <div class="facts">
+      <p>Genres:
+        {% for genre in genres %}<a href="/browse?genre={{ genre.genre_id }}"><span>{{ genre.genre_name }}</span></a>{{ ", " if not loop.last }}{% endfor %}
+      </p>
+      <p>Type: <span>{{ title.content_type|capitalize }}</span></p>
+      <p>Age restriction: <span>{{ title.age_restriction|age_label }}</span></p>
+    </div>
+  </div>
+
+  {% if title.content_type == "movie" %}
+    <section class="section">
+      {{ player(title.movie_duration_seconds, movie_progress) }}
+    </section>
+  {% else %}
+    <section class="section" aria-label="Episodes">
+      <div class="section-head">
+        <h2>Episodes</h2>
+        {% if seasons|length > 1 %}
+          <form method="get">
+            <label class="visually-hidden" for="season">Season</label>
+            <select id="season" name="season" data-autosubmit>
+              {% for season in seasons %}
+                <option value="{{ season }}"{% if season == selected_season %} selected{% endif %}>Season {{ season }}</option>
+              {% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-grey">Show</button></noscript>
+          </form>
+        {% elif seasons %}
+          <span class="muted">Season {{ selected_season }}</span>
+        {% endif %}
+      </div>
+
+      {% if episodes %}
+        <ol class="episodes">
+          {% for episode in episodes %}
+            {% set watched = progress.get(episode.episode_id) %}
+            <li class="episode"{% if selected_episode and episode.episode_id == selected_episode.episode_id %} aria-current="true"{% endif %}>
+              <a href="?season={{ episode.season_number }}&episode={{ episode.episode_id }}#player">
+                <span class="episode-number">{{ episode.episode_number }}</span>
+                <span>
+                  {{ ui.artwork(title.title_id, "", "episode", episode.episode_id) }}
+                  {% if watched is not none %}{{ ui.progress(watched, episode.duration_seconds) }}{% endif %}
+                </span>
+                <span class="episode-title">{{ episode.episode_title }}</span>
+                <span class="episode-duration muted">{{ episode.duration_seconds|duration }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if selected_episode %}
+          {{ player(selected_episode.duration_seconds, progress.get(selected_episode.episode_id), selected_episode) }}
+        {% endif %}
+      {% else %}
+        <p class="empty">No episodes yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</main>
+{% endblock %}

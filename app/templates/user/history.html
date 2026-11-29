@@ -1,0 +1,33 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Viewing history{% endblock %}
+
+{% block content %}
+<main id="content" class="page account">
+  <div class="page-head"><h1>Viewing history</h1><span class="muted">{{ profile.profile_name }}</span></div>
+  {% if rows %}
+    <div class="table-wrap">
+      <table class="list-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Progress</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td class="muted">{{ row.viewed_at|date(true) }}</td>
+              <td>
+                <a href="{{ ui.watch_link(row) }}">{{ row.title_name }}{% if row.episode_id %}: {{ ui.episode_label(row) }} {{ row.episode_title }}{% endif %}</a>
+              </td>
+              <td>
+                <span class="progress-mini"><span style="width: {{ row.progress_seconds|percent(row.duration_seconds) }}%"></span></span>
+                <span class="muted small">{% if row.progress_seconds >= row.duration_seconds %}Finished{% else %}{{ row.progress_seconds|clock }} / {{ row.duration_seconds|clock }}{% endif %}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Nothing watched yet.</p>
+  {% endif %}
+</main>
+{% endblock %}

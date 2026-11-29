@@ -1,0 +1,45 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<main id="content">
+  {% if featured %}
+    <section class="hero" aria-label="Featured">
+      <img class="hero-art" src="/artwork/{{ featured.title_id }}.svg?style=backdrop" alt="" width="640" height="360">
+      <div class="hero-content">
+        <h1 class="hero-title">{{ featured.title_name }}</h1>
+        <p class="meta">
+          <span>{{ featured.release_year }}</span>{{ ui.age_badge(featured.age_restriction) }}
+          <span>{{ featured.content_type|capitalize }}</span>
+          {% if featured.genres %}<span>{{ featured.genres|join(" · ") }}</span>{% endif %}
+        </p>
+        <p class="hero-text">{{ featured.description }}</p>
+        <div class="actions">
+          <a class="btn btn-play" href="/titles/{{ featured.title_id }}#player">{{ ui.icon("play") }}Play</a>
+          {% if featured_in_list %}
+            <a class="btn btn-grey" href="/my-list">{{ ui.icon("check") }}My List</a>
+          {% else %}
+            <form method="post" action="/my-list">
+              {{ ui.csrf_field() }}
+              <input type="hidden" name="title_id" value="{{ featured.title_id }}">
+              <input type="hidden" name="return_to" value="/home">
+              <button type="submit" class="btn btn-grey">{{ ui.icon("plus") }}My List</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-grey" href="/titles/{{ featured.title_id }}">{{ ui.icon("info") }}More info</a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="rows">
+    {% for heading, items, link in rows %}
+      {{ ui.row(heading, items, link) }}
+    {% else %}
+      <p class="empty page">No titles are available for this profile.</p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

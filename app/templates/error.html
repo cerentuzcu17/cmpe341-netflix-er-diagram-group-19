@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Error {{ status_code }}{% endblock %}
+
+{% block page %}
+<header class="nav"><a class="logo" href="/">NETFLIX<span>ER</span></a></header>
+<main id="content" class="error-page">
+  <p class="code">{{ status_code }}</p>
+  <h1>{{ message }}</h1>
+  <div class="actions">
+    <a class="btn btn-play" href="/">Back to start</a>
+    {% if session_user.username %}
+      <form method="post" action="/logout">
+        {{ ui.csrf_field() }}
+        <button type="submit" class="btn btn-grey">Sign out {{ session_user.username }}</button>
+      </form>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

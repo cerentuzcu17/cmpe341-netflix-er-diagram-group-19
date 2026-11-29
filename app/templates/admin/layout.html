@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block body_class %}admin{% endblock %}
+
+{% block page %}
+<header class="admin-bar">
+  <a class="logo" href="/admin">NETFLIX<span>ER ADMIN</span></a>
+  <div class="right">
+    <a class="link" href="/profiles">View site</a>
+    <span>{{ session_user.username }}</span>
+    <form method="post" action="/logout">
+      {{ ui.csrf_field() }}
+      <button type="submit" class="link">Sign out</button>
+    </form>
+  </div>
+</header>
+
+<div class="admin-shell">
+  <nav class="admin-nav" aria-label="Administration">
+    {% set groups = [
+      ("Overview", [("/admin", "Dashboard"), ("/admin/reports", "Reports")]),
+      ("Catalog", [("/admin/titles", "Titles"), ("/admin/episodes", "Episodes"), ("/admin/genres", "Genres"),
+                   ("/admin/genre-assignments", "Genre assignments")]),
+      ("Members", [("/admin/accounts", "Accounts"), ("/admin/plans", "Plans"), ("/admin/subscriptions", "Subscriptions")]),
+    ] %}
+    {% for group, links in groups %}
+      <p>{{ group }}</p>
+      {% for path, label in links %}
+        <a href="{{ path }}"{% if request.url.path == path %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+
+  <main id="content" class="admin-main">
+    {{ ui.messages() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

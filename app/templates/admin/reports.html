@@ -1,0 +1,34 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h1>Reports</h1>
+<nav class="report-nav" aria-label="Reports">
+  {% for report in reports %}<a href="#query-{{ report.number }}">Query {{ report.number }}: {{ report.name }}</a>{% endfor %}
+</nav>
+
+{% for report in reports %}
+  <section id="query-{{ report.number }}" class="panel report">
+    <h2>Query {{ report.number }}: {{ report.name }} <span class="technique">· {{ report.technique }}</span></h2>
+    <p>{{ report.question }}</p>
+    <details>
+      <summary>SQL (database/03_queries.sql)</summary>
+      <pre><code>{{ report.sql }}</code></pre>
+    </details>
+    <p class="hint">{{ report.rows|length }} {{ "row" if report.rows|length == 1 else "rows" }}, run on the current data.</p>
+    {% if report.rows %}
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr>{% for column in report.rows[0].keys() %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in report.rows %}
+              <tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}

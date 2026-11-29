@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Profiles{% endblock %}
+
+{% block page %}
+<header class="nav"><a class="logo" href="/profiles">NETFLIX<span>ER</span></a></header>
+{{ ui.messages() }}
+<main id="content" class="centered">
+  <h1>{{ "Manage profiles" if manage else "Who's watching?" }}</h1>
+
+  <ul class="profile-list">
+    {% for p in profiles %}
+      <li>
+        {% if manage %}
+          <a class="profile editing" href="/profiles/{{ p.profile_id }}/edit">
+            <span class="avatar" style="--hue: {{ p.profile_id|hue }}">{{ p.profile_name[:1] }}</span>
+            <span>{{ p.profile_name }}</span>
+            <span class="profile-limit">{{ "All ages" if p.max_age_restriction == 0 else "Up to " ~ (p.max_age_restriction|age_label) }}</span>
+          </a>
+        {% else %}
+          <form method="post" action="/profiles/select">
+            {{ ui.csrf_field() }}
+            <input type="hidden" name="profile_id" value="{{ p.profile_id }}">
+            <button type="submit" class="profile">
+              <span class="avatar" style="--hue: {{ p.profile_id|hue }}">{{ p.profile_name[:1] }}</span>
+              <span>{{ p.profile_name }}</span>
+            </button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+    {% if profiles|length < 5 %}
+      <li>
+        <a class="profile" href="/profiles/new">
+          <span class="avatar avatar-add" aria-hidden="true">+</span>
+          <span>Add profile</span>
+        </a>
+      </li>
+    {% endif %}
+  </ul>
+
+  {% if manage %}
+    <a class="btn btn-play" href="/profiles">Done</a>
+  {% else %}
+    <a class="btn btn-outline btn-manage" href="/profiles?manage=true">Manage profiles</a>
+  {% endif %}
+  {% if session_user.role == "admin" %}<p><a class="link" href="/admin">Administration</a></p>{% endif %}
+</main>
+{% endblock %}

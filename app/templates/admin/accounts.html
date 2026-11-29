@@ -1,0 +1,29 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Accounts{% endblock %}
+
+{% block content %}
+<h1>Accounts</h1>
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr><th class="num">ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th>
+          <th class="num">Profiles</th><th>Active plan</th></tr>
+    </thead>
+    <tbody>
+      {% for a in accounts %}
+        <tr>
+          <td class="num">{{ a.account_id }}</td>
+          <td>{{ a.username }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ a.role|capitalize }}</td>
+          <td>{{ a.created_at|date }}</td>
+          <td class="num">{{ a.profile_count }}</td>
+          <td>{{ a.plan_name or "—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

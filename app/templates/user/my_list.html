@@ -1,0 +1,25 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}My List{% endblock %}
+
+{% block content %}
+<main id="content" class="page">
+  <div class="page-head"><h1>My List</h1></div>
+  {% if titles %}
+    <div class="grid">
+      {% for title in titles %}
+        <div class="grid-item">
+          {{ ui.tile(title) }}
+          <form method="post" action="/my-list/{{ title.title_id }}/delete">
+            {{ ui.csrf_field() }}
+            <button type="submit" class="remove-button" aria-label="Remove {{ title.title_name }} from My List" title="Remove">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Titles you add to My List appear here.</p>
+  {% endif %}
+</main>
+{% endblock %}

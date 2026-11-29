@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Genres{% endblock %}
+
+{% block content %}
+<h1>Genres</h1>
+
+<section id="form" class="panel{% if edited %} editing{% endif %}">
+  <div class="panel-head">
+    <h2>{{ "Rename genre " ~ edited.genre_id if edited else "Add a genre" }}</h2>
+    {% if edited %}<a class="link" href="/admin/genres">Cancel</a>{% endif %}
+  </div>
+  <form method="post" class="form-grid" action="{{ '/admin/genres/' ~ edited.genre_id ~ '/edit' if edited else '/admin/genres' }}">
+    {{ ui.csrf_field() }}
+    <div class="field">
+      <label for="genre_name">Name</label>
+      <input id="genre_name" name="genre_name" required maxlength="50" value="{{ edited.genre_name if edited else '' }}">
+    </div>
+    <div class="field">
+      <button type="submit" class="btn btn-red">{{ "Save" if edited else "Add genre" }}</button>
+    </div>
+  </form>
+</section>
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead><tr><th class="num">ID</th><th>Genre</th><th class="num">Titles</th><th></th></tr></thead>
+    <tbody>
+      {% for g in genres %}
+        <tr{% if edited and edited.genre_id == g.genre_id %} class="editing"{% endif %}>
+          <td class="num">{{ g.genre_id }}</td>
+          <td>{{ g.genre_name }}</td>
+          <td class="num">{{ g.title_count }}</td>
+          <td class="row-actions">
+            <a href="?edit={{ g.genre_id }}#form">Rename</a>
+            {{ ui.delete_form("/admin/genres/" ~ g.genre_id ~ "/delete",
+                              "Delete the genre " ~ g.genre_name ~ "? It is removed from " ~ g.title_count ~ " titles; the titles are kept.") }}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}{{ "Edit profile" if edited else "Add profile" }}{% endblock %}
+
+{% block page %}
+{% set name = form.profile_name if form else (edited.profile_name if edited else "") %}
+<header class="nav"><a class="logo" href="/profiles">NETFLIX<span>ER</span></a></header>
+<main id="content" class="centered">
+  <div class="form-page">
+    <h1>{{ "Edit profile" if edited else "Add profile" }}</h1>
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+
+    <form id="profile-form" method="post" action="{{ '/profiles/' ~ edited.profile_id ~ '/edit' if edited else '/profiles/new' }}">
+      {{ ui.csrf_field() }}
+      <div class="form-row">
+        <span class="avatar" style="--hue: {{ (edited.profile_id if edited else 99)|hue }}">{{ name[:1] or "?" }}</span>
+        <div class="form-fields">
+          <div class="field">
+            <label for="profile_name">Name</label>
+            <input id="profile_name" name="profile_name" required maxlength="30" value="{{ name }}">
+          </div>
+          <div class="field">
+            <label for="max_age_restriction">Maximum age restriction</label>
+            <select id="max_age_restriction" name="max_age_restriction">
+              {{ ui.age_options(age_restrictions, form.max_age_restriction if form else (edited.max_age_restriction if edited else 18)) }}
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="form-actions">
+      <button type="submit" form="profile-form" class="btn btn-play">Save</button>
+      <a class="btn btn-outline" href="/profiles?manage=true">Cancel</a>
+      {% if edited %}
+        <form method="post" action="/profiles/{{ edited.profile_id }}/delete"
+              data-confirm="Delete the profile {{ edited.profile_name }}? Its list and viewing history are deleted too.">
+          {{ ui.csrf_field() }}
+          <button type="submit" class="btn btn-outline">Delete profile</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

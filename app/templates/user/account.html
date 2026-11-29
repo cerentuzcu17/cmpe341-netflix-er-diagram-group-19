@@ -1,0 +1,74 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Account{% endblock %}
+
+{% block content %}
+<main id="content" class="page account">
+  <div class="page-head"><h1>Account</h1></div>
+
+  <section class="account-section">
+    <h2>Membership</h2>
+    <dl>
+      <dt>Username</dt><dd>{{ account.username }}</dd>
+      <dt>Email</dt><dd>{{ account.email }}</dd>
+      <dt>Member since</dt><dd>{{ account.created_at|date }}</dd>
+      <dt>Profiles</dt><dd>{{ profile_count }} of 5 · <a class="link" href="/profiles?manage=true">Manage</a></dd>
+    </dl>
+  </section>
+
+  <section class="account-section">
+    <h2>Plan</h2>
+    <div>
+      {% if current %}
+        <p class="plan-name">{{ current.plan_name }}</p>
+        <p class="muted">{{ current.video_quality }} · {{ current.max_streams }} {{ "stream" if current.max_streams == 1 else "streams" }} · ₺{{ "%.2f"|format(current.monthly_price) }} a month · since {{ current.start_date|date }}</p>
+      {% else %}
+        <p class="muted">No active subscription.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="account-section">
+    <h2>Plan history</h2>
+    {% if subscriptions %}
+      <div class="table-wrap">
+        <table class="list-table">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            {% for sub in subscriptions %}
+              <tr>
+                <td>{{ sub.plan_name }}</td>
+                <td>{{ sub.start_date|date }}</td>
+                <td>{{ sub.end_date|date if sub.end_date else "—" }}</td>
+                <td class="status-{{ sub.status }}">{{ sub.status|capitalize }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">None.</p>
+    {% endif %}
+  </section>
+
+  <section class="account-section">
+    <h2>Available plans</h2>
+    <div class="table-wrap">
+      <table class="list-table">
+        <thead><tr><th scope="col">Plan</th><th scope="col">Video quality</th><th scope="col">Streams</th><th scope="col">Monthly price</th></tr></thead>
+        <tbody>
+          {% for plan in plans %}
+            <tr{% if current and plan.plan_id == current.plan_id %} class="current"{% endif %}>
+              <td>{{ plan.plan_name }}</td>
+              <td>{{ plan.video_quality }}</td>
+              <td>{{ plan.max_streams }}</td>
+              <td>₺{{ "%.2f"|format(plan.monthly_price) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

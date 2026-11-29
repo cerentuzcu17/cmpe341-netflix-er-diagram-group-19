@@ -1,0 +1,15 @@
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+.DS_Store

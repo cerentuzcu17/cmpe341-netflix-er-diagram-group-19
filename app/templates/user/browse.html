@@ -1,0 +1,36 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<main id="content" class="page">
+  <div class="page-head">
+    <h1>{{ heading }}</h1>
+    <form class="filters" method="get" action="/browse">
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      <label class="visually-hidden" for="type">Type</label>
+      <select id="type" name="type" data-autosubmit>
+        <option value="">Movies and series</option>
+        <option value="series"{% if filters.type == "series" %} selected{% endif %}>Series</option>
+        <option value="movie"{% if filters.type == "movie" %} selected{% endif %}>Movies</option>
+      </select>
+      <label class="visually-hidden" for="genre">Genre</label>
+      <select id="genre" name="genre" data-autosubmit>
+        <option value="">All genres</option>
+        {{ ui.select_options(genres, filters.genre, "genre_id", "genre_name") }}
+      </select>
+      <noscript><button type="submit" class="btn btn-grey">Apply</button></noscript>
+    </form>
+  </div>
+
+  <p class="muted small">{{ titles|length }} {{ "title" if titles|length == 1 else "titles" }}</p>
+  {% if titles %}
+    <div class="grid">
+      {% for title in titles %}{{ ui.tile(title) }}{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No titles match.{% if filters.q or filters.genre %} <a class="link" href="/browse?type={{ filters.type }}">Clear filters</a>{% endif %}</p>
+  {% endif %}
+</main>
+{% endblock %}

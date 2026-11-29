@@ -1,0 +1,22 @@
+{% extends "user/layout.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Continue Watching{% endblock %}
+
+{% block content %}
+<main id="content" class="page">
+  <div class="page-head"><h1>Continue Watching</h1></div>
+  {% if items %}
+    <div class="grid">
+      {% for item in items %}
+        <div class="grid-item">
+          {{ ui.tile(item) }}
+          <p class="tile-caption">{{ item.progress_seconds|clock }} of {{ item.duration_seconds|clock }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Nothing in progress.</p>
+  {% endif %}
+</main>
+{% endblock %}

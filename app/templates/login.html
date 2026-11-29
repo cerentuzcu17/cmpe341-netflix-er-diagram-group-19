@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "components.html" as ui with context %}
+
+{% block title %}Sign in{% endblock %}
+{% block body_class %}signin-page{% endblock %}
+
+{% block page %}
+<div class="signin-art" aria-hidden="true"></div>
+<header class="signin-header"><span class="logo">NETFLIX<span>ER</span></span></header>
+<main id="content" class="signin">
+  <div class="signin-box">
+    <h1>Sign in</h1>
+    {% for item in flash_messages %}<p class="notice notice-{{ item.category }}" role="status">{{ item.message }}</p>{% endfor %}
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/login" novalidate>
+      {{ ui.csrf_field() }}
+      <label class="visually-hidden" for="username">Username</label>
+      <input id="username" name="username" placeholder="Username" autocomplete="username" required maxlength="30"
+             value="{{ username or '' }}" autofocus>
+      <label class="visually-hidden" for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password"
+             required maxlength="128">
+      <button type="submit" class="btn btn-red">Sign in</button>
+    </form>
+    <p class="signin-note">
+      Course project with fictional demo accounts (see the README). It is not the Netflix service:
+      never enter your real Netflix password here.
+    </p>
+  </div>
+</main>
+{% endblock %}
